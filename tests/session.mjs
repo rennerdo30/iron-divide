@@ -25,11 +25,11 @@ const launch = async () => {
   if (existsSync(chromium.executablePath())) return chromium.launch({ channel: 'chromium' })
   return chromium.launch({ channel: 'chrome' })
 }
-export async function setup(t) {
-  const game = await gameServer()
+export async function setup(t, basePath = '') {
+  const game = await gameServer(false, { basePath })
   game.http.listen(0, '127.0.0.1')
   await once(game.http, 'listening')
-  const url = 'http://127.0.0.1:' + game.http.address().port
+  const url = 'http://127.0.0.1:' + game.http.address().port + basePath
   const browser = await launch().catch(async (e) => {
     await game.close()
     throw e
@@ -67,6 +67,19 @@ export async function setup(t) {
       problems.push(m.text().slice(0, 512))
     })
     p.on('pageerror', (e) => problems.push(e.message))
+    p.on('request', (request) => {
+      const target = new URL(request.url())
+      if (
+        basePath &&
+        target.protocol.startsWith('http') &&
+        target.pathname !== basePath &&
+        !target.pathname.startsWith(basePath + '/')
+      )
+        problems.push('Outside the game path: ' + target.pathname)
+    })
+    p.on('websocket', (socket) => {
+      if (new URL(socket.url()).pathname !== basePath + '/live') problems.push('Incorrect WebSocket path')
+    })
     p.on('response', (r) => {
       if (r.status() >= 400) problems.push(r.status() + ' ' + r.url())
     })

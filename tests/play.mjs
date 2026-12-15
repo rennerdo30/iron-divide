@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { setup, waitFor, delay, useWebKit } from './session.mjs'
 
-test('two independent browser clients configure, fight, reconnect and replay a private match', async (t) => {
-  const { game, client } = await setup(t)
+test('two browser clients configure, fight, reconnect and replay under a shared site path', async (t) => {
+  const { game, client } = await setup(t, '/iron-divide')
   const a = await client('Juniper')
   await a.rename()
   await a.capture('home')
@@ -30,6 +30,7 @@ test('two independent browser clients configure, fight, reconnect and replay a p
   assert.equal(link.search, '')
   assert.equal(link.hash, '#room=' + code)
   assert.equal(link.origin, new URL(a.p.url()).origin)
+  assert.equal(link.pathname, '/iron-divide')
   const room = game.arena.games.get(code)
   assert.ok(room)
   const b = await client('Copper')

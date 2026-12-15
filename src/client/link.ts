@@ -21,7 +21,8 @@ export class Link {
   connect() {
     if (this.socket && this.socket.readyState <= 1) return
     clearTimeout(this.retry)
-    const endpoint = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/live'
+    const endpoint = new URL('live', document.baseURI)
+    endpoint.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
     const ws = (this.socket = new WebSocket(endpoint))
     ws.onopen = () => {
       this.failures = 0

@@ -50,7 +50,7 @@ Everyone opens the **same server address**. Choose **Multiplayer** and pick one 
 
 To host on a trusted local network, run `npm run lan` after building. On macOS you can use **Host Iron Divide on LAN.command**. Open the printed LAN address on every device, including the host. Only the host needs the game files.
 
-For internet play, follow the [hosting guide](docs/Hosting.md). One Node process serves both the client and WebSocket connections. Rooms live in memory. A dropped connection reserves the player's seat for 18 seconds while the page tries to reconnect.
+For internet play, follow the [hosting guide](docs/Hosting.md). One Node process serves the game and WebSocket connections. Set `GAME_BASE_PATH` at runtime to share a hostname with other games. Rooms live in memory. A dropped connection reserves the player's seat for 18 seconds while the page tries to reconnect.
 
 ## Development
 

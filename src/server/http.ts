@@ -1,4 +1,5 @@
 import { createReadStream, stat } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import type { ViteDevServer } from 'vite'
@@ -23,9 +24,15 @@ const mime: Record<string, string> = {
   '.ico': 'image/x-icon',
 }
 
-export type ServerOptions = { origin?: string; maxClients?: number; maxRooms?: number }
+export type ServerOptions = { origin?: string; basePath?: string; maxClients?: number; maxRooms?: number }
 
 export async function gameServer(dev = false, options: ServerOptions = {}) {
+  const base = (options.basePath ?? '').replace(/\/$/, '')
+  if (base && !/^(\/[a-zA-Z0-9_-]+)+$/.test(base)) throw Error('GAME_BASE_PATH must be a path like /iron-divide.')
+  if (base && dev) throw Error('Use a production build to serve GAME_BASE_PATH.')
+  // Accept either a path-preserving proxy or one that strips the mount.
+  const localPath = (path: string) =>
+    base && (path === base || path.startsWith(base + '/')) ? path.slice(base.length) || '/' : path
   const maxClients = options.maxClients ?? 128
   const origin = options.origin && new URL(options.origin)
   if (origin && (!['http:', 'https:'].includes(origin.protocol) || origin.href !== origin.origin + '/'))
@@ -43,7 +50,7 @@ export async function gameServer(dev = false, options: ServerOptions = {}) {
     "connect-src 'self' " + socketSource,
     "worker-src 'self' blob:",
     "object-src 'none'",
-    "base-uri 'none'",
+    base ? "base-uri 'self'" : "base-uri 'none'",
     "frame-ancestors 'none'",
   ].join('; ')
   const root = resolve('dist/play')
@@ -58,7 +65,7 @@ export async function gameServer(dev = false, options: ServerOptions = {}) {
     }
     let path: string
     try {
-      path = decodeURIComponent(new URL(req.url ?? '/', 'http://game').pathname)
+      path = localPath(decodeURIComponent(new URL(req.url ?? '/', 'http://game').pathname))
     } catch {
       res.writeHead(400).end()
       return
@@ -78,6 +85,22 @@ export async function gameServer(dev = false, options: ServerOptions = {}) {
       return
     }
     if (vite) return vite.middlewares(req, res)
+    // An explicit base makes the canonical URL work with or without its trailing slash.
+    if (base && (path === '/' || path === '/index.html')) {
+      void readFile(resolve(root, 'index.html'), 'utf8')
+        .then((html) => {
+          const page = html.replace('<head>', '<head>\n    <base href="' + base + '/" />')
+          res
+            .writeHead(200, {
+              'Content-Type': mime['.html'],
+              'Cache-Control': 'no-cache',
+              'Content-Length': Buffer.byteLength(page),
+            })
+            .end(req.method === 'HEAD' ? undefined : page)
+        })
+        .catch(() => res.writeHead(404).end())
+      return
+    }
     const file = resolve(root, path === '/' ? 'index.html' : '.' + path)
     if (file.includes('\0') || !file.startsWith(root + sep)) {
       res.writeHead(403).end()
@@ -114,7 +137,7 @@ export async function gameServer(dev = false, options: ServerOptions = {}) {
     vite = await createVite({ server: { middlewareMode: true, hmr: { server: http } }, appType: 'spa' })
   }
   http.on('upgrade', (req, socket, head) => {
-    if (req.url !== '/live') {
+    if (localPath(req.url ?? '') !== '/live') {
       if (!dev) socket.destroy()
       return
     }

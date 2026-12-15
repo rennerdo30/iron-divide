@@ -31,7 +31,7 @@ export class Sound {
         this.master.connect(output)
         this.noise = this.buffer(3, (_, n) => n)
         this.initLoops()
-        this.music = new Audio('/audio/last-light.mp3')
+        this.music = new Audio('audio/last-light.mp3')
         this.music.loop = true
         this.music.preload = 'auto'
         this.refresh()

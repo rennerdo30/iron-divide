@@ -304,7 +304,8 @@ link.onMessage = (m) => {
 
 async function copyInvite() {
   if (!room) return
-  const url = new URL('/', location.origin)
+  const url = new URL('./', document.baseURI)
+  url.pathname = url.pathname.replace(/\/$/, '') || '/'
   url.hash = 'room=' + room.code
   try {
     if (!navigator.clipboard) throw Error('Clipboard unavailable')

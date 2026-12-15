@@ -5,32 +5,40 @@ import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
 import { WebSocket } from 'ws'
 
-if (!process.argv[2]) throw Error('Usage: npm run test:live -- https://your-game-host/')
-const root = new URL(process.argv[2])
-assert.ok(['http:', 'https:'].includes(root.protocol) && root.href === root.origin + '/', 'Pass a bare game origin')
-const endpoint = new URL('/live', root)
+if (!process.argv[2]) throw Error('Usage: npm run test:live -- https://your-game-host/iron-divide')
+const page = new URL(process.argv[2])
+assert.ok(
+  ['http:', 'https:'].includes(page.protocol) && !page.username && !page.password && !page.search && !page.hash,
+  'Pass a game URL without credentials, a query or a fragment'
+)
+const root = new URL(page)
+if (!root.pathname.endsWith('/')) root.pathname += '/'
+const endpoint = new URL('live', root)
 endpoint.protocol = root.protocol === 'https:' ? 'wss:' : 'ws:'
 
 async function get(path) {
   const url = new URL(path, root)
   assert.equal(url.origin, root.origin, 'Expected a same-origin asset')
+  assert.ok(url.href === page.href || url.pathname.startsWith(root.pathname), 'Resource escaped the game path')
   const res = await fetch(url, { redirect: 'error', signal: AbortSignal.timeout(20000) })
   assert.equal(res.status, 200, 'Could not load ' + url.pathname)
   return res
 }
 
-const health = await (await get('/health')).json()
+const health = await (await get('health')).json()
 assert.ok(health.ok && health.game === 'iron-divide', 'Expected an Iron Divide health response')
-const html = await (await get('/')).text()
-const entry = html.match(/<script[^>]+src="(\/assets\/[^"]+\.js)"/)?.[1]
+const html = await (await get(page)).text()
+const documentBase = new URL(html.match(/<base[^>]+href="([^"]+)"/)?.[1] ?? './', page)
+assert.equal(documentBase.href, root.href, 'Game assets must resolve within the mounted path')
+const entry = html.match(/<script[^>]+src="([^"]+\.js)"/)?.[1]
 assert.ok(entry && html.includes('Iron Divide'), 'Expected the production game page')
 const script = await get(entry)
 assert.match(script.headers.get('content-type') ?? '', /javascript/)
 assert.ok((await script.arrayBuffer()).byteLength > 0)
-const model = Buffer.from(await (await get('/models/vanguard.glb')).arrayBuffer())
+const model = Buffer.from(await (await get('models/vanguard.glb')).arrayBuffer())
 assert.equal(model.toString('ascii', 0, 4), 'glTF')
 assert.equal(model.readUInt32LE(8), model.length)
-console.log(root.origin, '— health, production page, JavaScript and 3D model verified')
+console.log(page.href, '— health, production page, JavaScript and 3D model verified')
 
 const peers = new Set()
 async function connect() {

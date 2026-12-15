@@ -204,7 +204,7 @@ export class Effects {
     private fires: Vec3[],
     private low: boolean
   ) {
-    this.atlas = new T.TextureLoader().load('/world/plume.png')
+    this.atlas = new T.TextureLoader().load('world/plume.png')
     this.atlas.userData.generated = true
     this.clouds = new Billboards(1450, this.atlas, false, scene)
     this.glow = new Billboards(1900, this.atlas, true, scene)

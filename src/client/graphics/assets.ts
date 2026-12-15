@@ -12,7 +12,7 @@ export function texture(name: string): Promise<T.Texture> {
   if (!cache.has(name)) {
     const sky = name.includes('puresky')
     const job = loader
-      .loadAsync('/world/' + name + '.webp')
+      .loadAsync('world/' + name + '.webp')
       .then((t) => {
         if (name !== 'rusty_metal_03' && !name.endsWith('_n')) t.colorSpace = T.SRGBColorSpace
         if (sky) {
@@ -43,7 +43,7 @@ export async function loadVehicle(id: VehicleId, far: boolean) {
   const name = id + (far ? '-far' : '')
   if (!bodies.has(name)) {
     const job = models
-      .loadAsync('/models/' + name + '.glb')
+      .loadAsync('models/' + name + '.glb')
       .then((f) => {
         f.scene.traverse((obj) => {
           if (obj instanceof T.Mesh) {

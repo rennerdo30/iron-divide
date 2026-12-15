@@ -12,6 +12,7 @@ const wildcard = host === '0.0.0.0' || host === '::'
 const loopback = wildcard ? '127.0.0.1' : host.includes(':') ? '[' + host + ']' : host
 const game = await gameServer(dev, {
   origin: process.env.GAME_ORIGIN,
+  basePath: process.env.GAME_BASE_PATH,
   maxClients: process.env.MAX_CLIENTS !== undefined ? Number(process.env.MAX_CLIENTS) : undefined,
   maxRooms: process.env.MAX_ROOMS !== undefined ? Number(process.env.MAX_ROOMS) : undefined,
 })

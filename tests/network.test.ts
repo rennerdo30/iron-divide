@@ -257,6 +257,9 @@ test('invalid public host and capacity settings fail before listening', async ()
     { maxRooms: 1.7 },
     { origin: 'file:///tmp' },
     { origin: 'https://example.org/other' },
+    { basePath: '//other-site' },
+    { basePath: '/game/../admin' },
+    { basePath: '/game?unsafe' },
   ]) {
     await assert.rejects(gameServer(false, options))
   }
@@ -270,4 +273,21 @@ test('a burst of room updates is limited separately from movement', async (t) =>
   const closed = once(a.ws, 'close')
   for (let i = 0; i < 25; i++) a.send({ k: 'rules', rules: DEFAULT_RULES })
   assert.equal((await closed)[0], 1008)
+})
+
+test('mounted games route health and WebSockets through both proxy styles', async (t) => {
+  const { url } = await setup(t, { basePath: '/iron-divide/' })
+  const origin = new URL(url.replace('ws:', 'http:')).origin
+  for (const prefix of ['/iron-divide', '']) {
+    const health = await fetch(origin + prefix + '/health')
+    assert.equal(health.status, 200)
+    assert.equal((await health.json()).game, 'iron-divide')
+    const ws = new WebSocket(new URL(prefix + '/live', url), { origin })
+    const first = once(ws, 'message')
+    await once(ws, 'open')
+    assert.equal(JSON.parse((await first)[0].toString()).k, 'status')
+    ws.close()
+    await once(ws, 'close')
+  }
+  assert.equal((await fetch(origin + '/iron-divide-other/health')).status, 404)
 })
