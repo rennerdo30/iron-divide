@@ -1,0 +1,30 @@
+# Builds and dependencies
+node_modules/
+dist/
+release/
+.cache/
+coverage/
+test-results/
+playwright-report/
+__pycache__/
+
+# Local settings, credentials and recordings
+.private/
+.t3/
+.env
+.env.*
+.npmrc
+.netrc
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.wav
+*.log
+
+# OS and editor state
+.DS_Store
+.idea/
+.vscode/

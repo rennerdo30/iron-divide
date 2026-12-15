@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101315" />
+    <meta
+      name="description"
+      content="Iron Divide — a 3D World War II tank game. Fight for three sectors in Normandy and the Ardennes, solo or with up to ten players."
+    />
+    <title>Iron Divide • Western Front 1944</title>
+    <link rel="icon" href="/insignia.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href="/art/iron-divide.webp" />
+  </head>
+  <body>
+    <div id="backdrop" aria-hidden="true">
+      <div class="keyart"></div>
+      <div class="shade"></div>
+      <canvas id="embers"></canvas>
+    </div>
+    <canvas id="viewport" tabindex="-1" aria-label="3D battlefield"></canvas>
+    <main id="screens"></main>
+    <div id="overlay"></div>
+    <div id="notices" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>
