@@ -2,13 +2,23 @@
 
 **A browser tank game set on the Western Front in 1944.** Drive through the orchards and narrow streets of Saint-Valère in Normandy, or cross the snowy logging roads of Bois de Fer in the Ardennes. Play solo with bots, share a private room with friends, or drop into a public 5v5 match.
 
-[Player guide](docs/Play.md) · [Multiplayer hosting](docs/Hosting.md) · [Art and audio credits](docs/art.md)
+**[Play Iron Divide](https://play.renner.dev/iron-divide)** · [Player guide](docs/Play.md) · [Multiplayer hosting](docs/Hosting.md) · [Art and audio credits](docs/art.md)
 
 ![Conquest in Saint-Valère, with the player advancing toward the town square](docs/screenshots/conquest.jpg)
 
-## Start a game
+## Play in your browser
 
-You need a recent browser with hardware-accelerated **WebGL 2**. Only the host needs **Node.js 22.13 or newer** and npm. The game includes its models, textures, fonts and audio.
+Open [the game](https://play.renner.dev/iron-divide) in a recent browser with hardware-accelerated **WebGL 2**. Play as a guest. Press **Enter** for a solo battle or choose **Multiplayer** to find a match or invite a friend.
+
+The battlefield button in the lower right changes the map, mode, team size and bot difficulty. In the **Garage**, drag to rotate the vehicle, compare the fast Kestrel, balanced Vanguard and heavy Bastion, and choose one of five paint finishes.
+
+| The garage | Bois de Fer, Ardennes |
+| --- | --- |
+| ![A Vanguard in the garage](docs/screenshots/garage.jpg) | ![A winter match on the village approach](docs/screenshots/ardennes.jpg) |
+
+## Run locally
+
+Only the host needs **Node.js 22.13 or newer** and npm. The game includes its models, textures, fonts and audio.
 
 ```sh
 git clone https://github.com/rennerdo30/iron-divide.git
@@ -18,13 +28,7 @@ npm run build
 npm start
 ```
 
-Open [127.0.0.1:4173](http://127.0.0.1:4173/) and press **Enter** for a quick battle. On macOS, you can also double-click **Play Iron Divide.command** in a fresh checkout to install dependencies, build and open the game.
-
-The battlefield button in the lower right changes the map, mode, team size and bot difficulty. In the **Garage**, drag to rotate the vehicle, compare the fast Kestrel, balanced Vanguard and heavy Bastion, and choose one of five paint finishes.
-
-| The garage | Bois de Fer, Ardennes |
-| --- | --- |
-| ![A Vanguard in the garage](docs/screenshots/garage.jpg) | ![A winter match on the village approach](docs/screenshots/ardennes.jpg) |
+Open [127.0.0.1:4173](http://127.0.0.1:4173/). On macOS, you can also double-click **Play Iron Divide.command** in a fresh checkout to install dependencies, build and open the game.
 
 ## Two ways to win
 

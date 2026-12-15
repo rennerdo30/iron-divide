@@ -6,7 +6,7 @@ A three-dimensional team tank game set in two fictional villages in Normandy and
 
 ## Start playing
 
-Open the game URL in a recent browser with WebGL 2 and hardware acceleration. If someone has sent you a room invitation, open it and choose **Join**. You only need a browser to play on an existing server.
+Open [Iron Divide on Renner Web Play](https://play.renner.dev/iron-divide) in a recent browser with WebGL 2 and hardware acceleration. If someone has sent you a room invitation, open it and choose **Join**. You only need a browser to play on an existing server.
 
 ### Starting a packaged copy
 
